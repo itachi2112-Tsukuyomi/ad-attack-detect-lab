@@ -1,0 +1,30 @@
+title: LLMNR / NBT-NS Poisoning - Responder-Style Name Spoofing
+id: a0b1c2d3-0009-4a5b-8c9d-000000000009
+status: stable
+description: >
+  Detects poisoning of LLMNR/NBT-NS name resolution (Responder): a host
+  suddenly answering multicast name queries, surfaced via Sysmon network events
+  on UDP 5355 (LLMNR) / 137 (NBT-NS) from a non-infrastructure host, and a
+  spike in NTLMv2 challenge/response network logons toward that host.
+references:
+  - https://attack.mitre.org/techniques/T1557/001/
+author: AD Attack-and-Detect Lab
+date: 2024/01/14
+tags:
+  - attack.credential_access
+  - attack.collection
+  - attack.t1557.001
+logsource:
+  product: windows
+  category: network_connection
+detection:
+  selection:
+    DestinationPort:
+      - 5355
+      - 137
+    Protocol: udp
+    Initiated: 'true'
+  condition: selection
+falsepositives:
+  - Normal LLMNR where it has not yet been disabled; correlate with logon spikes.
+level: medium

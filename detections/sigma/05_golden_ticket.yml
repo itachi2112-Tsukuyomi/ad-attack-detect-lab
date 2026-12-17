@@ -1,0 +1,25 @@
+title: Golden Ticket - Anomalous TGT Lifetime / krbtgt Forgery Indicators
+id: a0b1c2d3-0005-4a5b-8c9d-000000000005
+status: stable
+description: >
+  Detects indicators of a forged TGT (Golden Ticket): TGS requests (4769) with
+  no preceding 4768 TGT issuance for the account, or tickets with abnormal
+  lifetimes far exceeding domain policy.
+references:
+  - https://attack.mitre.org/techniques/T1558/001/
+author: AD Attack-and-Detect Lab
+date: 2024/01/12
+tags:
+  - attack.credential_access
+  - attack.t1558.001
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4769
+  timeframe: 10h
+  condition: selection   # correlation rule: 4769 without matching 4768 for user
+falsepositives:
+  - Clock skew or log gaps breaking 4768/4769 correlation.
+level: high

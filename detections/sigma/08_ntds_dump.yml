@@ -1,0 +1,32 @@
+title: NTDS.dit Extraction via Volume Shadow Copy / ntdsutil
+id: a0b1c2d3-0008-4a5b-8c9d-000000000008
+status: stable
+description: >
+  Detects extraction of the AD database (NTDS.dit) through shadow-copy creation
+  (vssadmin), ntdsutil "ifm" media creation, or direct access to ntds.dit -
+  a common credential-dumping step on a domain controller.
+references:
+  - https://attack.mitre.org/techniques/T1003/003/
+author: AD Attack-and-Detect Lab
+date: 2024/01/13
+tags:
+  - attack.credential_access
+  - attack.t1003.003
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  vss:
+    Image|endswith: '\vssadmin.exe'
+    CommandLine|contains|all:
+      - 'create'
+      - 'shadow'
+  ntdsutil:
+    Image|endswith: '\ntdsutil.exe'
+    CommandLine|contains: 'ifm'
+  directdit:
+    CommandLine|contains: 'ntds.dit'
+  condition: vss or ntdsutil or directdit
+falsepositives:
+  - Legitimate backup software creating shadow copies on a DC (allowlist it).
+level: high

@@ -1,0 +1,53 @@
+# Example inventory for the 5-machine AD attack-and-detect lab.
+# Copy to inventory.yml and adjust addresses/credentials for your isolated
+# network. These values describe the lab topology only; they are not secrets
+# and must never point at production. Do NOT commit a real inventory with
+# real passwords — keep secrets in a vault (e.g. ansible-vault).
+
+all:
+  vars:
+    domain_name: lab.local
+    domain_netbios: LAB
+    lab_network: 10.10.10.0/24
+    # Placeholder — override per-host via a vault, never hard-code real creds.
+    admin_user: Administrator
+
+  children:
+    domain_controllers:
+      hosts:
+        DC01:
+          ansible_host: 10.10.10.10
+          os: windows_server_2022
+          roles: [ad_ds, dns]
+
+    member_servers:
+      hosts:
+        SRV01:
+          ansible_host: 10.10.10.20
+          os: windows_server_2022
+          roles: [file_server, service_accounts]
+          # SPN-bearing service accounts make this host kerberoastable (by design).
+          service_accounts:
+            - svc_sql
+            - svc_web
+
+    workstations:
+      hosts:
+        WS01:
+          ansible_host: 10.10.10.30
+          os: windows_11
+          roles: [domain_joined_endpoint]
+
+    siem:
+      hosts:
+        WEC01:
+          ansible_host: 10.10.10.40
+          os: windows_server_2022
+          roles: [wef_collector, wazuh_manager]
+
+    operator:
+      hosts:
+        ATTACK01:
+          ansible_host: 10.10.10.50
+          os: kali
+          roles: [operator]   # authorized tooling runs here, in-scope only

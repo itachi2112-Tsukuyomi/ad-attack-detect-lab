@@ -1,0 +1,29 @@
+title: DCShadow - Rogue Domain Controller Registration
+id: a0b1c2d3-0007-4a5b-8c9d-000000000007
+status: experimental
+description: >
+  Attempts to detect DCShadow, where an attacker registers a rogue DC to push
+  malicious replication. Hard to detect reliably because the activity mimics
+  legitimate inter-DC replication; surfaced via SPN changes (GC/ service) on a
+  non-DC computer object and 4742 computer-account modifications.
+references:
+  - https://attack.mitre.org/techniques/T1207/
+author: AD Attack-and-Detect Lab
+date: 2024/01/13
+tags:
+  - attack.defense_evasion
+  - attack.t1207
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4742                    # computer account changed
+    ServicePrincipalNames|contains: 'GC/'
+  filter_known_dc:
+    TargetUserName|endswith: '$'     # existing DCs legitimately have GC SPNs
+  condition: selection and not filter_known_dc
+falsepositives:
+  - Promotion of a legitimate new domain controller.
+  - "KNOWN LIMITATION - in the lab this rule did not fire reliably (see detection-coverage.md); DCShadow is the one attack of 12 left undetected."
+level: medium

@@ -1,0 +1,31 @@
+title: Kerberoasting - TGS Request for Non-Machine SPN (RC4)
+id: a0b1c2d3-0001-4a5b-8c9d-000000000001
+status: stable
+description: >
+  Detects Kerberos service ticket (TGS) requests using weak RC4 encryption for
+  accounts that are not machine accounts, a strong indicator of Kerberoasting
+  where an attacker requests tickets to crack service-account passwords offline.
+references:
+  - https://attack.mitre.org/techniques/T1558/003/
+  - https://github.com/SigmaHQ/sigma
+author: AD Attack-and-Detect Lab
+date: 2024/01/10
+tags:
+  - attack.credential_access
+  - attack.t1558.003
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4769
+    TicketEncryptionType: '0x17'   # RC4-HMAC
+    TicketOptions: '0x40810000'
+  filter_machine:
+    ServiceName|endswith: '$'
+  filter_status:
+    FailureCode: '0x0'
+  condition: selection and filter_status and not filter_machine
+falsepositives:
+  - Legacy applications or service accounts that still negotiate RC4.
+level: high

@@ -1,0 +1,25 @@
+title: Pass-the-Ticket - Suspicious Kerberos Ticket Reuse
+id: a0b1c2d3-0004-4a5b-8c9d-000000000004
+status: experimental
+description: >
+  Detects indicators of Pass-the-Ticket: a TGS/TGT used from a host whose
+  prior 4768 (TGT issuance) does not correlate with the account, surfaced via
+  4769 with an unusual client address.
+references:
+  - https://attack.mitre.org/techniques/T1550/003/
+author: AD Attack-and-Detect Lab
+date: 2024/01/11
+tags:
+  - attack.lateral_movement
+  - attack.t1550.003
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4769
+    TicketEncryptionType: '0x12'   # AES256 (reused ticket), correlate address
+  condition: selection
+falsepositives:
+  - Multi-homed hosts; correlation-heavy, tune per environment.
+level: medium

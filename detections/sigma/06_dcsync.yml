@@ -1,0 +1,29 @@
+title: DCSync - Directory Replication Request From Non-DC
+id: a0b1c2d3-0006-4a5b-8c9d-000000000006
+status: stable
+description: >
+  Detects DCSync: use of the directory replication right (DS-Replication-Get-
+  Changes / -All) via a 4662 object-access event referencing the replication
+  GUIDs from an account or host that is not a domain controller.
+references:
+  - https://attack.mitre.org/techniques/T1003/006/
+author: AD Attack-and-Detect Lab
+date: 2024/01/12
+tags:
+  - attack.credential_access
+  - attack.t1003.006
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4662
+    Properties|contains:
+      - '1131f6aa-9c07-11d1-f79f-00c04fc2dcd2'   # DS-Replication-Get-Changes
+      - '1131f6ad-9c07-11d1-f79f-00c04fc2dcd2'   # DS-Replication-Get-Changes-All
+  filter_dc_machine:
+    SubjectUserName|endswith: '$'
+  condition: selection and not filter_dc_machine
+falsepositives:
+  - Azure AD Connect / legitimate replication service accounts (allowlist them).
+level: high

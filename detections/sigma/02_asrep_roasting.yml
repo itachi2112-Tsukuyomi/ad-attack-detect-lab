@@ -1,0 +1,27 @@
+title: AS-REP Roasting - AS-REQ Without Pre-Authentication
+id: a0b1c2d3-0002-4a5b-8c9d-000000000002
+status: stable
+description: >
+  Detects Kerberos AS-REQ for accounts with "Do not require Kerberos
+  preauthentication" set, returning an AS-REP that can be cracked offline.
+references:
+  - https://attack.mitre.org/techniques/T1558/004/
+author: AD Attack-and-Detect Lab
+date: 2024/01/10
+tags:
+  - attack.credential_access
+  - attack.t1558.004
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4768
+    PreAuthType: '0'               # pre-auth not used
+    TicketEncryptionType: '0x17'   # RC4
+  filter_machine:
+    TargetUserName|endswith: '$'
+  condition: selection and not filter_machine
+falsepositives:
+  - Rare legacy accounts intentionally configured without pre-authentication.
+level: high

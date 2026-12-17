@@ -1,0 +1,29 @@
+title: Zerologon - Netlogon Privilege Escalation (CVE-2020-1472)
+id: a0b1c2d3-0010-4a5b-8c9d-000000000010
+status: stable
+description: >
+  Detects Zerologon exploitation attempts against the Netlogon Remote Protocol:
+  a burst of NetrServerAuthenticate attempts followed by a machine-account
+  password change via NetrServerPasswordSet2, often from a workstation.
+references:
+  - https://attack.mitre.org/techniques/T1068/
+  - https://nvd.nist.gov/vuln/detail/CVE-2020-1472
+author: AD Attack-and-Detect Lab
+date: 2024/01/14
+tags:
+  - attack.privilege_escalation
+  - attack.t1068
+logsource:
+  product: windows
+  service: system
+detection:
+  selection:
+    Provider_Name: 'NtLmSsp'
+    EventID: 5805                    # Netlogon auth failure burst
+  passwordset:
+    EventID: 4742
+    PasswordLastSet: '*'
+  condition: selection or passwordset
+falsepositives:
+  - Netlogon secure-channel issues after a domain trust change.
+level: critical
